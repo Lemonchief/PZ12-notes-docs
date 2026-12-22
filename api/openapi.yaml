@@ -1,0 +1,291 @@
+components:
+  schemas:
+    core.Note:
+      properties:
+        content:
+          type: string
+        createdAt:
+          type: string
+        id:
+          type: integer
+        title:
+          type: string
+        updatedAt:
+          type: string
+      type: object
+    core.NoteCreate:
+      properties:
+        content:
+          example: Текст заметки
+          type: string
+        title:
+          example: Новая заметка
+          type: string
+      type: object
+    core.NoteUpdate:
+      properties:
+        content:
+          example: Новый текст
+          type: string
+        title:
+          example: Обновлено
+          type: string
+      type: object
+  securitySchemes:
+    BearerAuth:
+      description: Введите Bearer и значение API_TOKEN через пробел
+      in: header
+      name: Authorization
+      type: apiKey
+info:
+  contact: {}
+  description: REST API для заметок
+  title: Notes API
+  version: "1.0"
+openapi: 3.0.3
+paths:
+  /notes:
+    get:
+      parameters:
+      - description: Номер страницы
+        in: query
+        name: page
+        schema:
+          default: 1
+          minimum: 1
+          type: integer
+      - description: Размер страницы
+        in: query
+        name: limit
+        schema:
+          default: 20
+          maximum: 100
+          minimum: 1
+          type: integer
+      - description: Поиск по title
+        in: query
+        name: q
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/core.Note'
+                type: array
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: Список заметок
+      tags:
+      - notes
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/core.NoteCreate'
+        description: Новая заметка
+        required: true
+        x-originalParamName: input
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/core.Note'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: Создать заметку
+      tags:
+      - notes
+  /notes/{id}:
+    delete:
+      parameters:
+      - description: ID заметки
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "204":
+          description: No Content
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Удалить заметку
+      tags:
+      - notes
+    get:
+      parameters:
+      - description: ID заметки
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/core.Note'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Получить заметку
+      tags:
+      - notes
+    patch:
+      parameters:
+      - description: ID заметки
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/core.NoteUpdate'
+        description: Поля для изменения
+        required: true
+        x-originalParamName: input
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/core.Note'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Частично обновить заметку
+      tags:
+      - notes
+servers:
+- url: /api/v1
